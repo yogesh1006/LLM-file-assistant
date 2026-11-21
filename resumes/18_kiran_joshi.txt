@@ -1,0 +1,7 @@
+Kiran Joshi
+Role: Site Reliability Engineer
+Skills: Terraform, AWS, Kubernetes, Linux
+Experience: 5 years using Kubernetes to operate billing services
+Education: BE in Computer Engineering
+Projects: Repaired stalled invoice workers and tested recovery during a Kubernetes node upgrade.
+Portfolio: example.invalid/18

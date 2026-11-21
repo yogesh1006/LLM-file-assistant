@@ -1,0 +1,7 @@
+Nila Krishnan
+Role: Machine Learning Engineer
+Skills: Python, PyTorch, MLflow, scikit-learn
+Experience: 5 years using Python to train and evaluate product classifiers
+Education: MSc in Data Science
+Projects: Compared classifiers on rare product categories and tracked recall by category.
+Portfolio: example.invalid/21

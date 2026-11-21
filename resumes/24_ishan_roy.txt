@@ -1,0 +1,7 @@
+Ishan Roy
+Role: Audio Software Engineer
+Skills: C++, JUCE, DSP, CMake
+Experience: 6 years using C++ to develop real-time audio effects
+Education: BE in Electrical Engineering
+Projects: Reduced clicks during parameter changes in a multiband equalizer.
+Portfolio: example.invalid/24

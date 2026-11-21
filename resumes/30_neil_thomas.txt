@@ -1,0 +1,7 @@
+Neil Thomas
+Role: Game Developer
+Skills: Unity, C#, Blender, Shader Graph
+Experience: 3 years using Unity to build interactive puzzle games
+Education: BA in Game Design
+Projects: Profiled frame times and simplified lighting in a mobile puzzle level.
+Portfolio: example.invalid/30
