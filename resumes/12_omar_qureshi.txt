@@ -1,0 +1,7 @@
+Omar Qureshi
+Role: Network Engineer
+Skills: BGP, OSPF, Wireshark, Cisco IOS
+Experience: 7 years maintaining routing and connectivity across branch offices
+Education: BE in Electronics and Communication
+Projects: Traced intermittent call drops to a congested uplink using packet captures.
+Portfolio: example.invalid/12

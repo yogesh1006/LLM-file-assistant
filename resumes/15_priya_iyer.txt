@@ -1,0 +1,7 @@
+Priya Iyer
+Role: Geospatial Analyst
+Skills: QGIS, PostGIS, GDAL, Cartography
+Experience: 3 years mapping public transport access across city districts
+Education: MSc in Geoinformatics
+Projects: Joined walking-distance polygons to census blocks to locate gaps in bus coverage.
+Portfolio: example.invalid/15

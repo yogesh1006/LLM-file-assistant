@@ -1,0 +1,7 @@
+Leena Menon
+Role: Data Engineer
+Skills: Python, Apache Airflow, BigQuery, dbt
+Experience: 6 years using Python to reconcile warehouse loads with order records
+Education: BTech in Computer Science
+Projects: Built daily freshness checks for shipment tables and replayed missing partitions.
+Portfolio: example.invalid/9
