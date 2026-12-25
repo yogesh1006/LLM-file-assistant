@@ -8,7 +8,7 @@ A Python CLI for asking questions about indexed resumes with LangChain, matching
 - PDF (text-based), DOCX, and TXT resume extraction with metadata and contextual matches.
 - Strict workspace-relative paths and safe new-file writes (.txt/.md).
 - OpenAI Responses and OpenRouter Chat Completions with visible tool execution logs.
-- 32 fictional sample resumes across engineering, design, finance, operations, and other roles.
+- 100 fictional sample resumes across engineering, design, finance, operations, and other roles.
 - Offline tests for both providers and all four file tools.
 
 ## Quick start (Python 3.11+)
@@ -113,7 +113,7 @@ python resume_rag.py index
 
 `LocalMiniLM` implements LangChain's `embed_documents` and `embed_query` with Chroma's local `all-MiniLM-L6-v2` model. During indexing, it converts each passage into a vector of 384 numbers. The first use downloads the model if the weights are missing. LangChain's `Chroma` integration saves the vector, original text and metadata in `output/resume_index/`. A file path and chunk number identify each passage. [Chroma embedding functions](https://docs.trychroma.com/docs/embeddings/embedding-functions)
 
-The 32 sample resumes produce 152 chunks. Each of the 24 newer resumes includes a Projects section. Rerun `index` after changing documents. The indexer fingerprints the prepared resumes and pipeline version. A matching snapshot can be reused, and a new snapshot becomes active once its passage count is verified.
+The 100 sample resumes produce 492 chunks. Each of the 92 newer resumes includes a Projects section. Rerun `index` after changing documents. The indexer fingerprints the prepared resumes and pipeline version. A matching snapshot can be reused, and a new snapshot becomes active once its passage count is verified.
 
 ### 5. Embed the question and retrieve evidence
 
@@ -181,7 +181,7 @@ Run the same search three ways to see how a must-have changes the eligible candi
 |---|---|---|
 | `python job_matcher.py "Data engineer" --must-have Python --must-have BigQuery` | Leena Menon, Vivaan Sood, Yusuf Khan, Kavya Prasad | All four list both skills. Kavya uses them for route planning alongside SQL and OR-Tools. |
 | `python job_matcher.py "Data engineer" --must-have Python --must-have BigQuery --must-have "Apache Airflow" --must-have dbt` | Leena, Vivaan, Yusuf | All three list the same four skills. Their projects cover shipments, subscription billing, and marketing. |
-| `python job_matcher.py "Data engineer" --must-have "Apache Airflow" --must-have "5+ years Python"` | Leena | Leena documents six years using Python. Vivaan documents three. Yusuf lists seven years in campaign measurement and describes a Python project without a duration. |
+| `python job_matcher.py "Data engineer" --must-have BigQuery --must-have "Apache Airflow" --must-have "5+ years Python"` | Leena | Leena documents six years using Python. Vivaan documents three. Yusuf lists seven years in campaign measurement and describes a Python project without a duration. |
 
 Expected candidates are listed without a ranking guarantee. For another pair with the same skills, compare Maya Kapoor and Farah Ali on React, TypeScript, Redux, and CSS. To exercise an empty result, require both Swift and Kubernetes.
 
@@ -202,3 +202,114 @@ python -m pytest -q
 ```
 
 `tests/test_rag_matching.py` uses fixed distances so you can work out a score by hand. Follow the 93-point example, then read the test where two candidates both list Python and only one provides direct evidence of skill duration. The optional generation test uses a simulated provider.
+
+## Conversational matching with LangGraph
+
+Run these commands from the project root in your virtual environment. Index again when resumes change. The first run downloads MiniLM. The matching conversation runs locally without an API key.
+
+```bash
+python -m pip install -r requirements.txt
+python resume_rag.py index
+python matching_agent.py
+```
+
+Enter one line per turn. Try this session with the bundled resumes.
+
+```text
+Find me candidates with React and 3+ years experience
+Compare the top 3 matches side by side
+Why did Dinesh rank higher than Elena?
+Add TypeScript
+Make TypeScript optional
+Interview #1
+Deep analysis
+Final round
+New job: Data engineer; Must have: Python, SQL; Nice to have: BigQuery
+Remove SQL
+Report
+Exit
+```
+
+### State machine
+
+```mermaid
+flowchart TD
+    S([START]) --> P[Parse JD or follow-up]
+    P -->|New job or refinement| E[Extract requirements]
+    E --> Q[Search resume passages in Chroma]
+    Q --> R[Rank candidates and select up to 10]
+    R --> G[Generate report]
+    P -->|Compare, explain, interview, review or file command| G
+    G --> H{Human feedback / interrupt}
+    H -->|Resume with next message| P
+    P -->|Exit or quit| F([END])
+```
+
+Each CLI session owns an in-memory LangGraph checkpoint. The graph pauses after each answer. The next message resumes it with the conversation, requirements, evidence, shortlist and review results. Closing the CLI ends the session.
+
+- **Initial screen.** The parser uses patterns and the indexed skill vocabulary. Recognized skills default to required. Use semicolons between clauses and label preferences explicitly. Use `3+ years of React` for skill-specific tenure and `React and 3+ years experience` for general tenure. Check the printed criteria, especially for complex descriptions. Suggestions such as `Add SQL`, `Remove SQL`, and `Raise minimum to 5 years` update one criterion at a time. Use `New job:` to start over.
+- **Ranking.** The existing hybrid matcher scores all eligible resumes before the top-ten cutoff. A refinement runs retrieval again, clears the previous review and reports movements, additions and removals. Comparisons and interview questions use the current shortlist. The resume path identifies each profile.
+- **Second round.** Deep analysis checks all shortlisted Experience and Projects passages for explicit mentions of matched skills. It shows work examples, evidence gaps and suggestions for improving the resume.
+- **Final round.** The demo repeats the evidence check and recommends hire when the score reaches 70, at least one requested skill appears in work examples and every required skill has work evidence. Otherwise it reports a no-hire recommendation with reasons. This illustrative threshold is uncalibrated. A skills-free query cannot meet the work-evidence rule. Review the source excerpts and interview responses before making decisions.
+
+The same CLI exposes the four workspace tools. Quote arguments containing spaces.
+
+```text
+/list resumes .txt
+/read resumes/03_rohan_shah.txt
+/search resumes/03_rohan_shah.txt "web applications"
+/write output/notes.md "Follow up on project duration."
+```
+
+Run `python -m pytest -q tests/test_matching_agent.py` for the conversation scenarios. The scale test uses 100 synthetic profiles with deterministic distances. The bundled index contains 100 fictional resumes (34 PDF, 33 DOCX and 33 TXT).
+
+## LLM-directed matching with OpenAI or OpenRouter
+
+1. Activate the project environment and run `python -m pip install -r requirements.txt`.
+2. Set `LLM_PROVIDER=openai` and `OPENAI_API_KEY`, or `LLM_PROVIDER=openrouter` and `OPENROUTER_API_KEY`, in `.env`. Use a tool-capable model supporting `parallel_tool_calls=false`. See Quick start for model settings.
+3. Run `python resume_rag.py index` if the index is missing or resumes changed.
+4. Start `python matching_agent.py --llm`. Omit the flag to use the local pattern-based interface.
+
+Try these turns in a single session.
+
+```text
+Find frontend developers with React and four years overall. TypeScript would be a plus.
+Actually, forget the years requirement. Keep the rest.
+Compare the first and third matches.
+Which projects show the first person's React experience?
+Give me screening questions for that person.
+Save the shortlist as frontend.md
+yes
+exit
+```
+
+The model sees the current request, recent conversation, criteria, shortlist names and scores, and tool results. A requested file read can send resume text to the configured provider. API usage may incur charges. Slash commands run directly on the local file layer and are excluded from model history.
+
+```mermaid
+flowchart TD
+    A[User turn] --> P{Parse}
+    P -->|Conversation| M[Model selects action]
+    M -->|Tool call| T[Validate arguments]
+    T -->|Screen| S[Merge requirements and retrieve]
+    S --> R[Rank with Python]
+    R --> M
+    T -->|Compare, interview, evidence, review or read| M
+    T -->|SaveReport| C{User confirms}
+    C -->|Yes| W[Create report]
+    W --> M
+    C -->|Cancel| M
+    T -->|Invalid arguments| M
+    M -->|Answer| H[Human feedback]
+    P -->|Slash command| H
+    H --> A
+    P -->|Exit| E([END])
+```
+
+### How the tools use state
+
+- `Screen` accepts a new role or a refinement. Pydantic validates required skills and their durations, preferences, removals and overall years. Omitted fields persist during refinement. Use `clear_years` to drop the overall minimum. Changing a skill category replaces its previous entry. The existing retrieval and ranking functions compute the shortlist and changes.
+- `Compare` and `Interview` use one-based ranks in the latest shortlist. `Evidence` retrieves numbered passages, optionally limited to one candidate. `Review` runs the existing report, deep analysis or final review.
+- `ResumeFile` lists, reads or searches resumes. `SaveReport` creates a new Markdown or text file containing the current screening report under `output/`. Type `yes` at the confirmation prompt to approve. Other replies cancel.
+- The graph allows six sequential tool calls per turn. Each result returns to the model with its call ID. Tool validation errors give the model a chance to correct its request. Python controls scores and eligibility. Check generated explanations against the underlying report and cited passages.
+
+Run `python -m pytest -q` to exercise both provider protocols with mocked HTTP responses and the local conversation tests without API charges.
