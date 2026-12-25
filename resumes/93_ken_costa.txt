@@ -1,0 +1,7 @@
+Ken Costa
+Role: Operations Analyst
+Skills: SQL, Excel, Process Mapping, Power BI
+Experience: 9 years using SQL in delivery teams
+Education: Bachelor of Business Administration
+Projects: Built a shift coverage report using Excel and Power BI.
+Portfolio: example.invalid/93

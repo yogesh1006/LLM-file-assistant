@@ -1,0 +1,7 @@
+Asha Bose
+Role: Frontend Engineer
+Skills: React, TypeScript, CSS, Redux
+Experience: 2 years using React in delivery teams
+Education: BSc in Computer Science
+Projects: Built an accessible appointment calendar using TypeScript and Redux.
+Portfolio: example.invalid/33

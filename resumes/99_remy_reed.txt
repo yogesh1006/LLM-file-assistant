@@ -1,0 +1,7 @@
+Remy Reed
+Role: Business Analyst
+Skills: Excel, Requirements Gathering, Jira, Scrum
+Experience: 8 years delivering client projects
+Education: Bachelor of Business Administration
+Projects: Built a rollout backlog using Requirements Gathering and Scrum.
+Portfolio: example.invalid/99

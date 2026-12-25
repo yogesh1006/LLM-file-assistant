@@ -1,0 +1,7 @@
+Eva Silva
+Role: Product Designer
+Skills: Figma, User Research, Prototyping, Usability Testing
+Experience: 5 years delivering client projects
+Education: Bachelor of Design
+Projects: Built a mobile onboarding prototype using User Research and Usability Testing.
+Portfolio: example.invalid/87

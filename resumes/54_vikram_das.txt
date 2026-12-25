@@ -1,0 +1,7 @@
+Vikram Das
+Role: Data Engineer
+Skills: Python, SQL, Apache Airflow, Snowflake
+Experience: 2 years using Python in delivery teams
+Education: BSc in Computer Science
+Projects: Built a sales warehouse using SQL and Snowflake.
+Portfolio: example.invalid/54

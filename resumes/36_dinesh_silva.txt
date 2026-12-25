@@ -1,0 +1,7 @@
+Dinesh Silva
+Role: Frontend Engineer
+Skills: React, TypeScript, CSS, Next.js
+Experience: 3 years using React in delivery teams
+Education: BSc in Computer Science
+Projects: Built a multilingual storefront using TypeScript and Next.js.
+Portfolio: example.invalid/36

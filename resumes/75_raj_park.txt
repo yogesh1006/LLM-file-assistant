@@ -1,0 +1,7 @@
+Raj Park
+Role: Test Automation Engineer
+Skills: Playwright, TypeScript, CI/CD, GitHub Actions
+Experience: 2 years delivering client projects
+Education: BSc in Computer Science
+Projects: Built a release gate using TypeScript and GitHub Actions.
+Portfolio: example.invalid/75

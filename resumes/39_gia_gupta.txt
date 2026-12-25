@@ -1,0 +1,7 @@
+Gia Gupta
+Role: Full Stack Developer
+Skills: React, Node.js, PostgreSQL, Express
+Experience: 9 years delivering client projects
+Education: BSc in Computer Science
+Projects: Built a loan servicing portal using Node.js and Express.
+Portfolio: example.invalid/39

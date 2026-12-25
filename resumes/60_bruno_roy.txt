@@ -1,0 +1,7 @@
+Bruno Roy
+Role: Analytics Engineer
+Skills: SQL, dbt, Snowflake, Python
+Experience: 9 years using SQL in delivery teams
+Education: BSc in Computer Science
+Projects: Built a revenue audit using dbt and Python.
+Portfolio: example.invalid/60
