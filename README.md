@@ -1,6 +1,6 @@
 # LLM Resume File Assistant
 
-A Python CLI for asking questions about indexed resumes with LangChain, matching resumes to a job description, and working with individual files through OpenAI or OpenRouter.
+A Streamlit dashboard and Python CLI for asking questions about indexed resumes with LangChain, matching resumes to a job description, and working with individual files through OpenAI or OpenRouter.
 
 ## Features
 
@@ -202,6 +202,21 @@ python -m pytest -q
 ```
 
 `tests/test_rag_matching.py` uses fixed distances so you can work out a score by hand. Follow the 93-point example, then read the test where two candidates both list Python and only one provides direct evidence of skill duration. The optional generation test uses a simulated provider.
+
+## Streamlit dashboard
+
+Activate the project environment, install the dependencies and launch the demo from the repository root.
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py --server.address localhost
+```
+
+Open the local URL printed by Streamlit. If the resume index is missing, select **Build index**. The first run may download MiniLM. Run `python resume_rag.py index` after editing resumes and reload the dashboard.
+
+The dashboard opens with a local React search. Click **New chat** to clear the session. In **Chat**, try “Make TypeScript mandatory” and check the new shortlist and agent activity. **Candidates** shows evidence, gaps, original downloads and screening questions. **Compare** shows up to four profiles. **Reports** lets you switch screening rounds, record your own decisions and download a Markdown report. Export decisions before reranking or changing sessions.
+
+Offline mode uses the local matching rules. For LLM chat, configure a key in `.env` as described in Quick start, then select **LLM** and a provider and model in the sidebar. Switching modes or models starts a fresh session. The selected provider receives chat and tool results. Chats and human reviews are session-local. Run this demo on localhost because it exposes the workspace file tools.
 
 ## Conversational matching with LangGraph
 

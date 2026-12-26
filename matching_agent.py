@@ -143,6 +143,7 @@ class MatchingAgent:
         self.store = store if store is not None else open_index()
         self.files = FileTools(workspace)
         metadata = self.store.get(include=["metadatas"])["metadatas"]
+        self.resume_count = len({m["resume_path"] for m in metadata})
         self.vocabulary = unique(list(SKILLS) + [s for m in metadata for s in json.loads(m["skills"])])
         self.config = {"configurable": {"thread_id": "cli"}}
         self.chat = ChatNodes(self, model) if model is not None else None
@@ -342,13 +343,16 @@ class MatchingAgent:
     def feedback(self, state):
         return {"query": interrupt(state["answer"])}
 
-    def ask(self, query):
+    def ask(self, query, *, on_step=None):
         if not query.strip():
             return "Enter a job description or follow-up."
         value = Command(resume=query) if self.graph.get_state(self.config).next else {"query": query}
-        result = self.graph.invoke(value, self.config)
-        if result.get("__interrupt__"):
-            return result["__interrupt__"][0].value
+        for updates in self.graph.stream(value, self.config, stream_mode="updates"):
+            for node, update in updates.items():
+                if node == "__interrupt__":
+                    return update[0].value
+                if on_step:
+                    on_step(node, update)
         return "Goodbye."
 
 

@@ -15,3 +15,4 @@ langgraph>=1,<2
 # Chroma MiniLM calls Tokenizer.enable_truncation.
 tokenizers>=0.22,<0.23
 pydantic>=2.7,<3
+streamlit>=1.50,<2
