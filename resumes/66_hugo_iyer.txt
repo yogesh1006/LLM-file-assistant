@@ -1,0 +1,7 @@
+Hugo Iyer
+Role: Site Reliability Engineer
+Skills: Kubernetes, Linux, Terraform, Go
+Experience: 5 years using Kubernetes in delivery teams
+Education: BSc in Computer Science
+Projects: Built a deployment controller using Linux and Go.
+Portfolio: example.invalid/66

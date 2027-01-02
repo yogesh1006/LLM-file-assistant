@@ -1,0 +1,7 @@
+Henry Gupta
+Role: Financial Analyst
+Skills: Excel, Forecasting, Budgeting, Tableau
+Experience: 3 years using Excel in delivery teams
+Education: Bachelor of Business Administration
+Projects: Built a cost variance dashboard using Forecasting and Tableau.
+Portfolio: example.invalid/90

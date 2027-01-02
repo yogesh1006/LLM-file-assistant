@@ -90,6 +90,78 @@ DATA = [
 ]
 
 
+# Four distinct projects per role give the ranker overlapping skill sets.
+COHORTS = [
+    ("Frontend Engineer", "React, TypeScript, CSS", "Redux|Jest|GraphQL|Next.js",
+     "an accessible appointment calendar|a returns dashboard|a product configurator|a multilingual storefront"),
+    ("Full Stack Developer", "React, Node.js, PostgreSQL", "Redis|TypeScript|Express|Docker",
+     "a courier dispatch console|a classroom attendance tracker|a loan servicing portal|a repair ticket queue"),
+    ("UI Platform Engineer", "React, Storybook, TypeScript", "CSS|Playwright|Redux|Figma",
+     "a high contrast component library|a visual regression suite|a shared form builder|a token preview tool"),
+    ("Python Backend Developer", "Python, FastAPI, PostgreSQL", "Docker|AWS|Celery|Redis",
+     "a payment reconciliation API|a document upload service|a batch invoice worker|a rate limiter"),
+    ("Web Engineer", "Django, Python, SQL", "Docker|Celery|Redis|AWS",
+     "a grant application portal|a booking reminder service|a venue search cache|a fleet maintenance site"),
+    ("Data Engineer", "Python, SQL, Apache Airflow", "Spark|Snowflake|Redshift|dbt",
+     "a sensor aggregation pipeline|a sales warehouse|a clickstream loader|a billing validation job"),
+    ("Analytics Engineer", "SQL, dbt, Snowflake", "Tableau|Power BI|Looker|Python",
+     "a retention dashboard|a margin report|a subscription funnel|a revenue audit"),
+    ("Machine Learning Engineer", "Python, PyTorch, Machine Learning", "NLP|Docker|FastAPI|AWS",
+     "a ticket classifier|a defect detector|a forecast endpoint|a recommendation service"),
+    ("Site Reliability Engineer", "Kubernetes, Linux, Terraform", "AWS|Go|Prometheus|Grafana",
+     "a failover environment|a deployment controller|a saturation alert|a service health dashboard"),
+    ("Java Developer", "Java, Spring Boot, SQL", "Kafka|MySQL|AWS|Docker",
+     "an order event consumer|an inventory ledger|a shipping quote API|a payroll service"),
+    ("Test Automation Engineer", "Playwright, TypeScript, CI/CD", "Jest|Docker|GitHub Actions|SQL",
+     "a checkout test suite|a browser test environment|a release gate|a test data validator"),
+    ("Mobile Developer", "Kotlin, Android, Room", "Espresso|Firebase|Jetpack Compose|GraphQL",
+     "an offline check-in flow|a delivery notification feature|a reading list|a transit schedule viewer"),
+    ("Cloud Engineer", "AWS, Terraform, Docker", "Linux|Kubernetes|Python|CI/CD",
+     "a logging cluster|a container platform|a backup scheduler|a deployment pipeline"),
+    ("Product Designer", "Figma, User Research, Prototyping", "Accessibility|Illustrator|Usability Testing|Design Systems",
+     "a screen reader friendly checkout|a navigation icon set|a mobile onboarding prototype|a shared pattern library"),
+    ("Financial Analyst", "Excel, Forecasting, Budgeting", "SQL|Tableau|Power BI|VBA",
+     "a cash flow model|a cost variance dashboard|a budget tracker|a quarterly reporting workbook"),
+    ("Operations Analyst", "SQL, Excel, Process Mapping", "Power BI|Python|Tableau|Lean",
+     "a shift coverage report|a routing planner|a backlog dashboard|a warehouse flow audit"),
+    ("Business Analyst", "Excel, Requirements Gathering, Jira", "SQL|Figma|Scrum|Confluence",
+     "a claims audit|a supplier prototype|a rollout backlog|a customer support playbook"),
+]
+FIRST_NAMES = """
+Asha Ben Chiara Dinesh Elena Finn Gia Harish
+Indu Joel Kiara Luis Mina Nico Orla Pavel
+Quinn Rhea Soren Tanya Uma Vikram Wren Xavi
+Yara Zain Alba Bruno Chloe Danish Esha Felix
+Greta Hugo Iris Jonas Kunal Lara Marco Nadia
+Oscar Pia Raj Sam Tessa Uday Vera Will
+Yuna Zoe Amira Blake Clara Diego Eva Faisal
+Grace Henry Ines Jaya Ken Lina Mateo Nora
+Owen Parul Remy Sofia
+""".split()
+LAST_NAMES = "Bose Chen Patel Silva Das Singh Gupta Khan Park Costa Roy Ali Shah Jain Tan Reed Iyer".split()
+
+
+def additional_profiles():
+    for group, (role, core, extras, projects) in enumerate(COHORTS):
+        primary, secondary, _ = core.split(", ")
+        education = "BSc in Computer Science" if group < 13 else "Bachelor of Business Administration"
+        if role == "Product Designer":
+            education = "Bachelor of Design"
+        for offset, (extra, project) in enumerate(zip(extras.split("|"), projects.split("|"), strict=True)):
+            index = group * 4 + offset
+            name = f"{FIRST_NAMES[index]} {LAST_NAMES[index % len(LAST_NAMES)]}"
+            years = 2 + (group + offset * 3) % 8
+            experience = f"{years} years using {primary} in delivery teams"
+            if offset == 2:
+                experience = f"{years} years delivering client projects"
+            evidence = f"Built {project} using {secondary} and {extra}."
+            yield (name, role, f"{core}, {extra}", experience,
+                   ("txt", "pdf", "docx")[index % 3], education, evidence)
+
+
+DATA.extend(additional_profiles())
+
+
 def write_resume(i, name, title, skills, experience, fmt, education="Bachelor of Engineering", project=None):
     lines = [name, f"Role: {title}", f"Skills: {skills}", f"Experience: {experience}",
              f"Education: {education}"]

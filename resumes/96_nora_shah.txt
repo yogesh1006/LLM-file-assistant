@@ -1,0 +1,7 @@
+Nora Shah
+Role: Operations Analyst
+Skills: SQL, Excel, Process Mapping, Lean
+Experience: 2 years using SQL in delivery teams
+Education: Bachelor of Business Administration
+Projects: Built a warehouse flow audit using Excel and Lean.
+Portfolio: example.invalid/96

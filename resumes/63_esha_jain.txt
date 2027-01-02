@@ -1,0 +1,7 @@
+Esha Jain
+Role: Machine Learning Engineer
+Skills: Python, PyTorch, Machine Learning, FastAPI
+Experience: 7 years delivering client projects
+Education: BSc in Computer Science
+Projects: Built a forecast endpoint using PyTorch and FastAPI.
+Portfolio: example.invalid/63

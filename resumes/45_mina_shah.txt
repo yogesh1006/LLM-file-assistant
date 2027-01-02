@@ -1,0 +1,7 @@
+Mina Shah
+Role: Python Backend Developer
+Skills: Python, FastAPI, PostgreSQL, Docker
+Experience: 5 years using Python in delivery teams
+Education: BSc in Computer Science
+Projects: Built a payment reconciliation API using FastAPI and Docker.
+Portfolio: example.invalid/45

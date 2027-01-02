@@ -1,0 +1,7 @@
+Nadia Singh
+Role: Java Developer
+Skills: Java, Spring Boot, SQL, Docker
+Experience: 4 years using Java in delivery teams
+Education: BSc in Computer Science
+Projects: Built a payroll service using Spring Boot and Docker.
+Portfolio: example.invalid/72

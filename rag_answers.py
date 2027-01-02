@@ -28,8 +28,8 @@ MATCH_PROMPT = ChatPromptTemplate.from_messages([
 ])
 
 
-def chat_model():
-    settings = ResumeAssistant()
+def chat_model(*, provider=None, model=None):
+    settings = ResumeAssistant(provider=provider, model=model)
     key_name = f"{settings.provider.upper()}_API_KEY"
     key = os.getenv(key_name, "").strip()
     if not key:

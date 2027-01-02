@@ -107,16 +107,11 @@ def rank_profile(rows, desired, rules, min_years=None):
             "relevant_excerpts": excerpts, "reasoning": reasoning}, score
 
 
-def match_jobs(description, *, collection=None, top_k=10, skills=(), must_have=(), min_years=None):
-    if not description.strip() or top_k < 1:
-        raise ValueError("Supply a job description and a positive top K.")
-    if min_years is not None and (not math.isfinite(min_years) or min_years < 0):
-        raise ValueError("Minimum experience must be a nonnegative number.")
-    collection = open_index() if collection is None else collection
+def search_profiles(collection, description, min_years=None):
+    """Retrieve every eligible passage and group evidence by resume."""
     count = len(collection.get(include=[])["ids"])
-    result = {"job_description": description, "top_matches": []}
     if not count:
-        return result
+        return {}, list(SKILLS)
     filters = {"filter": {"experience_years": {"$gte": min_years}}} if min_years is not None else {}
     # For this small assignment search every section. Cutting to K chunks too early
     # could hide candidates before keyword scoring or eligibility checks.
@@ -127,6 +122,19 @@ def match_jobs(description, *, collection=None, top_k=10, skills=(), must_have=(
         meta = doc.metadata
         profiles[meta["resume_path"]].append((distance, meta["section"], doc.page_content, meta))
         vocab.extend(json.loads(meta["skills"]))
+    return profiles, vocab
+
+
+def match_jobs(description, *, collection=None, top_k=10, skills=(), must_have=(), min_years=None):
+    if not description.strip() or top_k < 1:
+        raise ValueError("Supply a job description and a positive top K.")
+    if min_years is not None and (not math.isfinite(min_years) or min_years < 0):
+        raise ValueError("Minimum experience must be a nonnegative number.")
+    collection = open_index() if collection is None else collection
+    result = {"job_description": description, "top_matches": []}
+    profiles, vocab = search_profiles(collection, description, min_years)
+    if not profiles:
+        return result
     vocab = unique(vocab + list(skills))
     rules = required_skills(description, must_have, vocab)
     desired = unique([s for s in vocab if mentions(description, s)]

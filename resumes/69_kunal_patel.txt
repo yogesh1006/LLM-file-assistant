@@ -1,0 +1,7 @@
+Kunal Patel
+Role: Java Developer
+Skills: Java, Spring Boot, SQL, Kafka
+Experience: 3 years using Java in delivery teams
+Education: BSc in Computer Science
+Projects: Built an order event consumer using Spring Boot and Kafka.
+Portfolio: example.invalid/69

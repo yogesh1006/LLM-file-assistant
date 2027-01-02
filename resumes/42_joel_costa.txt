@@ -1,0 +1,7 @@
+Joel Costa
+Role: UI Platform Engineer
+Skills: React, Storybook, TypeScript, Playwright
+Experience: 7 years using React in delivery teams
+Education: BSc in Computer Science
+Projects: Built a visual regression suite using Storybook and Playwright.
+Portfolio: example.invalid/42

@@ -1,0 +1,7 @@
+Yara Khan
+Role: Analytics Engineer
+Skills: SQL, dbt, Snowflake, Tableau
+Experience: 8 years using SQL in delivery teams
+Education: BSc in Computer Science
+Projects: Built a retention dashboard using dbt and Tableau.
+Portfolio: example.invalid/57

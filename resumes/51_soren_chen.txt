@@ -1,0 +1,7 @@
+Soren Chen
+Role: Web Engineer
+Skills: Django, Python, SQL, Redis
+Experience: 4 years delivering client projects
+Education: BSc in Computer Science
+Projects: Built a venue search cache using Python and Redis.
+Portfolio: example.invalid/51

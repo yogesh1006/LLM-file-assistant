@@ -1,0 +1,7 @@
+Uday Ali
+Role: Mobile Developer
+Skills: Kotlin, Android, Room, Firebase
+Experience: 8 years using Kotlin in delivery teams
+Education: BSc in Computer Science
+Projects: Built a delivery notification feature using Android and Firebase.
+Portfolio: example.invalid/78

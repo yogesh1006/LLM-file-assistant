@@ -1,0 +1,7 @@
+Blake Bose
+Role: Cloud Engineer
+Skills: AWS, Terraform, Docker, CI/CD
+Experience: 7 years using AWS in delivery teams
+Education: BSc in Computer Science
+Projects: Built a deployment pipeline using Terraform and CI/CD.
+Portfolio: example.invalid/84
