@@ -10,11 +10,11 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
-from fs_tools import FileTools
+from filesystem_mcp_client import FilesystemMCPClient
 from job_matcher import SKILLS, mentions, rank_profile, required_skills, search_profiles, skill_pattern, unique
 from rag_answers import chat_model, named_resume_paths
 from matching_chat import ChatNodes
-from resume_rag import ROOT, YEARS, open_index
+from resume_rag import YEARS, open_index
 
 
 class State(TypedDict, total=False):
@@ -139,9 +139,9 @@ INTENTS = {
 
 
 class MatchingAgent:
-    def __init__(self, store=None, workspace=ROOT, *, model=None):
+    def __init__(self, store=None, workspace=None, *, model=None):
         self.store = store if store is not None else open_index()
-        self.files = FileTools(workspace)
+        self.mcp = FilesystemMCPClient(workspace)
         metadata = self.store.get(include=["metadatas"])["metadatas"]
         self.resume_count = len({m["resume_path"] for m in metadata})
         self.vocabulary = unique(list(SKILLS) + [s for m in metadata for s in json.loads(m["skills"])])
@@ -252,12 +252,26 @@ class MatchingAgent:
                 "profiles": {c["resume_path"]: state["profiles"][c["resume_path"]] for c in shortlist}}
 
     def file_tool(self, query):
-        name, *args = shlex.split(query[1:])
-        operations = {"list": self.files.list_files, "read": self.files.read_file,
-                      "search": self.files.search_in_file, "write": self.files.write_file}
-        if name not in operations:
-            return "Use /list, /read, /search or /write."
-        return json.dumps(operations[name](*args), ensure_ascii=False, indent=2)
+        match shlex.split(query[1:]):
+            case ["list", directory, *rest] if len(rest) <= 1:
+                result = self.mcp.call_tool("list_files", directory=directory,
+                                            extension=rest[0] if rest else None)
+            case ["read", path]:
+                result = self.mcp.call_tool("read_file", filepath=path)
+            case ["search", path, keyword]:
+                result = self.mcp.call_tool("search_in_file", filepath=path, keyword=keyword)
+            case ["write", path, content]:
+                result = self.mcp.call_tool("write_file", filepath=path, content=content)
+            case ["watch", directory, *rest] if len(rest) <= 1:
+                result = self.mcp.call_tool("watch_directory", directory=directory,
+                                            timeout=float(rest[0]) if rest else 5)
+            case ["batch", "read", *paths]:
+                result = self.mcp.call_tool("batch_process", filepaths=paths)
+            case ["batch", "search", keyword, *paths]:
+                result = self.mcp.call_tool("batch_process", operation="search", keyword=keyword, filepaths=paths)
+            case _:
+                return "Check arguments for /list, /read, /search, /write, /watch or /batch."
+        return json.dumps(result, ensure_ascii=False, indent=2)
 
     def compare(self, state, ids):
         return compare_candidates(ids, {c["resume_path"]: c for c in state["shortlist"]})
@@ -331,7 +345,7 @@ class MatchingAgent:
             state = dict(state, review=review)
         try:
             answer = self.respond(state)
-        except (ValueError, TypeError) as exc:
+        except (ValueError, TypeError, RuntimeError) as exc:
             answer = str(exc)
         return {"answer": answer, "review": state.get("review", {}),
                 "history": [*state.get("history", []), (state["query"], answer)]}
@@ -375,3 +389,4 @@ if __name__ == "__main__":
         print(agent.ask(message))
         if message.strip().lower() in {"exit", "quit"}:
             break
+    agent.mcp.close()

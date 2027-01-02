@@ -16,3 +16,4 @@ langgraph>=1,<2
 tokenizers>=0.22,<0.23
 pydantic>=2.7,<3
 streamlit>=1.50,<2
+mcp>=1.30,<2

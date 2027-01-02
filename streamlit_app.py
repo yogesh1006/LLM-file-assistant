@@ -43,6 +43,8 @@ EXAMPLE = "Find React developers with 3+ years experience; nice to have: TypeScr
 
 
 def reset():
+    if "agent" in session:
+        session.agent.mcp.close()
     for key in list(session):
         if key not in {"mode", "provider", "model_openai", "model_openrouter", "visited"}:
             del session[key]

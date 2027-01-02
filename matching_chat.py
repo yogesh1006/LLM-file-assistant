@@ -1,6 +1,7 @@
 """Provider-driven LangGraph nodes for the matching CLI."""
 import json
 from pathlib import Path
+from urllib.parse import quote
 from typing import Annotated, Literal
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
@@ -99,6 +100,25 @@ class ResumeFile(Arguments):
     keyword: Text | None = None
 
 
+def resume_name(path):
+    parts = Path(path or "").parts
+    if len(parts) != 2 or parts[0] != "resumes" or parts[1] == "..":
+        raise ValueError("Choose a file directly under resumes/.")
+    return parts[1]
+
+
+class WatchDirectory(Arguments):
+    """Check for new resumes since the last check, waiting up to five seconds."""
+
+
+class BatchProcess(Arguments):
+    """Read or search several resume paths in one request."""
+
+    paths: list[Text] = Field(min_length=1)
+    operation: Literal["read", "search"]
+    keyword: Text | None = None
+
+
 class SaveReport(Arguments):
     """Request user approval to save the current report under output/ as a new .md or .txt."""
 
@@ -106,7 +126,7 @@ class SaveReport(Arguments):
 
 
 TOOLS = {schema.__name__: schema for schema in
-         (Screen, Compare, Interview, Evidence, Review, ResumeFile, SaveReport)}
+         (Screen, Compare, Interview, Evidence, Review, ResumeFile, WatchDirectory, BatchProcess, SaveReport)}
 PROMPT = """You are a conversational resume matching assistant. Use one tool at a time.
 Use Screen for every new job or criteria change. For refinements send only changed fields.
 A preferred skill is optional. Distinguish overall years from skill-specific years.
@@ -174,6 +194,13 @@ class ChatNodes:
         if isinstance(args, Screen):
             result = self.agent.screen(state, args)
             return result, self.agent.respond(dict(state, **result, action="report"))
+        if isinstance(args, WatchDirectory):
+            return {}, json.dumps(self.agent.mcp.call_tool("watch_directory"))
+        if isinstance(args, BatchProcess):
+            paths = ["resumes/" + resume_name(path) for path in args.paths]
+            data = self.agent.mcp.call_tool("batch_process", filepaths=paths, operation=args.operation,
+                                            keyword=args.keyword)
+            return {}, json.dumps(data, ensure_ascii=False)[:12000]
         if isinstance(args, ResumeFile):
             return {}, self.resume_file(args)
         people = state.get("shortlist", [])
@@ -200,26 +227,21 @@ class ChatNodes:
             return {"review": report["review"]}, report["answer"]
         if Path(args.filename).name != args.filename or Path(args.filename).suffix.lower() not in {".md", ".txt"}:
             raise ValueError("Provide a plain .md or .txt filename.")
-        if (self.agent.files.workspace / "output").is_symlink():
-            raise ValueError("Use a workspace output directory.")
         destination = "output/" + args.filename
         report = self.agent.respond(dict(state, action="report"))
         if interrupt(f"Save the current match report to {destination}? Type yes to save.").strip().lower() != "yes":
             return {}, "Save cancelled."
-        return {}, json.dumps(self.agent.files.write_file(destination, report))
+        return {}, json.dumps(self.agent.mcp.call_tool("write_file", filepath=destination, content=report))
 
     def resume_file(self, args):
-        files = self.agent.files
         if args.operation == "list":
-            return json.dumps([item["filepath"] for item in files.list_files("resumes") if "filepath" in item])
-        root = files.workspace / "resumes"
-        path = (files.workspace / (args.path or "")).resolve()
-        if path.parent != root or not args.path:
-            raise ValueError("Choose a file directly under resumes/.")
+            rows = self.agent.mcp.read_resource("filesystem://resumes")
+            return json.dumps([item["filepath"] for item in rows])
+        filename = quote(resume_name(args.path), safe="")
         if args.operation == "read":
-            result = files.read_file(args.path)
+            uri = f"filesystem://resume/{filename}"
         elif args.keyword:
-            result = files.search_in_file(args.path, args.keyword)
+            uri = f"filesystem://search/{filename}/{quote(args.keyword, safe='')}"
         else:
             raise ValueError("Supply a search keyword.")
-        return json.dumps(result, ensure_ascii=False)[:12000]
+        return json.dumps(self.agent.mcp.read_resource(uri), ensure_ascii=False)[:12000]

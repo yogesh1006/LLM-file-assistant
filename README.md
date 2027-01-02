@@ -267,7 +267,7 @@ Each CLI session owns an in-memory LangGraph checkpoint. The graph pauses after 
 - **Second round.** Deep analysis checks all shortlisted Experience and Projects passages for explicit mentions of matched skills. It shows work examples, evidence gaps and suggestions for improving the resume.
 - **Final round.** The demo repeats the evidence check and recommends hire when the score reaches 70, at least one requested skill appears in work examples and every required skill has work evidence. Otherwise it reports a no-hire recommendation with reasons. This illustrative threshold is uncalibrated. A skills-free query cannot meet the work-evidence rule. Review the source excerpts and interview responses before making decisions.
 
-The same CLI exposes the four workspace tools. Quote arguments containing spaces.
+The same CLI exposes the original four workspace tools through MCP. Quote arguments containing spaces.
 
 ```text
 /list resumes .txt
@@ -277,6 +277,77 @@ The same CLI exposes the four workspace tools. Quote arguments containing spaces
 ```
 
 Run `python -m pytest -q tests/test_matching_agent.py` for the conversation scenarios. The scale test uses 100 synthetic profiles with deterministic distances. The bundled index contains 100 fictional resumes (34 PDF, 33 DOCX and 33 TXT).
+
+## Filesystem MCP workflow
+
+Install the dependencies with `python -m pip install -r requirements.txt`. Run
+`python matching_agent.py` after indexing as described above. The first file
+request launches `filesystem_mcp_server.py` over STDIO. The client initializes
+one session per agent and reuses it across follow-ups. For an independent MCP
+host, use the virtual environment's Python executable and the absolute server
+script path as its argument. No network listener or provider key is needed for
+the server.
+
+```mermaid
+flowchart TD
+    User --> Parse[LangGraph parse]
+    Parse -->|Job description| Match[Extract, search index, rank]
+    Match --> Report
+    Parse -->|Slash command| Report
+    Report -->|File command| Client[Filesystem MCP client]
+    Parse -->|LLM chat| Decide
+    Decide -->|File request| Tools[Chat tool node]
+    Tools -->|Read, search, list, watch or batch| Client
+    Tools -->|Save report| Approval{User approves?}
+    Approval -->|Yes| Client
+    Approval -->|No| Decide
+    Client <-->|JSON-RPC 2.0 over STDIO| Server[FastMCP tools and resources]
+    Server <--> Files[Workspace FileTools]
+    Client -->|Chat result or error| Decide
+    Client -->|Command result or error| Feedback
+    Report -->|Match summary| Feedback
+    Decide -->|Final answer| Feedback
+    Feedback -->|Next message| Parse
+```
+
+Use `tools/list`, `resources/list` and `resources/templates/list` for discovery.
+The chat agent uses `resources/read` for resume browsing. Slash commands invoke
+`tools/call`. Resource template arguments are percent-encoded URI segments.
+
+| Tool | Readable resource |
+|---|---|
+| list_files | `filesystem://resumes`, `filesystem://outputs` |
+| read_file | `filesystem://resume/{filename}` |
+| search_in_file | `filesystem://search/{filename}/{keyword}` |
+| write_file | `filesystem://report/{filename}` exposes the saved report. Only a tool call creates a file. |
+
+Tool failures set `isError`. Missing resources return JSON-RPC error `-32002`.
+The server rejects absolute paths, parent traversal, symlinks and overwrites.
+Use a trusted local workspace. The command tools can access supported files
+throughout that workspace. The chat interface limits resume requests to direct
+children of `resumes/` and asks before saving under `output/`.
+
+Configure the server in the environment or working directory's `.env` using
+`MCP_WORKSPACE` (default project directory), `MCP_WATCH_INTERVAL` (0.25 seconds),
+`MCP_MAX_WORKERS` (4) and `MCP_MAX_BATCH_SIZE` (20). An explicit agent workspace
+overrides the environment. The vector index remains separate.
+
+### MCP test scenarios
+
+Run `python -m pytest -q tests/test_filesystem_mcp.py tests/test_matching_agent.py`
+for actual STDIO discovery, resource reads, invalid requests, path checks, report
+approval, watch events, partial batch errors and a scripted LangGraph conversation.
+
+1. Run `/watch resumes 0` to establish a baseline. Add a new TXT, Markdown, PDF
+   or DOCX resume, then run `/watch resumes 2`. Expect one new path. Repeat to
+   verify it is not reported twice. Each call polls for up to 0–30 seconds
+   (default 5). The baseline is per directory and session. Polling can miss
+   short-lived files and does not check copy completion or rebuild the index.
+2. Run `/batch read resumes/03_rohan_shah.txt resumes/missing.txt`. Expect one
+   success and one file error in input order. Try `/batch search Python resumes/03_rohan_shah.txt`
+   to inspect matches. Use explicit paths. Batch results are limited to 5 MB.
+3. Use the write command above, then read `filesystem://report/notes.md` from
+   an MCP host. Repeating the write should fail without changing the file.
 
 ## LLM-directed matching with OpenAI or OpenRouter
 
